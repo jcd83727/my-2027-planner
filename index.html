@@ -379,6 +379,141 @@ function deposit(i){data.savings[i].amount+=10;save('savings',data.savings);rend
 render();
 
 </script>
+<script>
+(function () {
+  const style = document.createElement('style');
+  style.textContent = `
+    .celebrate-card{background:linear-gradient(135deg,#fff0f7,#f1eaff)}
+    .win-row{padding:9px 0;border-bottom:1px solid #eaddec}
+    .badge-row{display:flex;flex-wrap:wrap;gap:8px}
+    .win-badge{background:#fff;border:1px solid #eaddec;border-radius:18px;padding:9px 12px;font-size:13px}
+    .confetti-piece{position:fixed;top:-15px;width:9px;height:13px;border-radius:3px;z-index:9999;pointer-events:none;animation:winFall 2.5s ease-in forwards}
+    @keyframes winFall{to{transform:translateY(105vh) rotate(720deg);opacity:0}}
+  `;
+  document.head.appendChild(style);
+
+  let wins = load('wins');
+  let shown = load('celebrationMilestones');
+  let animationsOn = localStorage.getItem('planner_animations') !== 'false';
+
+  const card = document.createElement('div');
+  card.className = 'card celebrate-card';
+  card.innerHTML = `
+    <h2>🎊 Little Wins & Celebrations</h2>
+    <p class="muted">Every step forward deserves a little celebration!</p>
+    <h3>🌷 Your goal progress</h3>
+    <p id="winProgressText" class="muted">Your journey is just beginning.</p>
+    <div class="progress"><span id="winProgressBar"></span></div>
+    <h3>🏆 Your achievement badges</h3>
+    <div id="winBadges" class="badge-row"></div>
+    <h3 style="margin-top:18px">✨ Celebrate a little win</h3>
+    <input id="winInput" placeholder="Something you're proud of...">
+    <button class="primary" id="saveWin">＋ Save my little win</button>
+    <div id="winList" style="margin-top:10px"></div>
+    <p class="muted" style="margin-top:15px">🎀 Celebration animations
+      <label style="display:flex;align-items:center;gap:8px;margin-top:8px">
+        <input id="animationToggle" type="checkbox" style="width:auto" checked>
+        Turn confetti on
+      </label>
+    </p>
+  `;
+  $('home').appendChild(card);
+
+  function celebrate() {
+    if (!animationsOn) return;
+    const pieces = ['🌸','💗','✨','🎉','💜'];
+    for (let i = 0; i < 24; i++) {
+      const bit = document.createElement('div');
+      bit.className = 'confetti-piece';
+      bit.textContent = pieces[i % pieces.length];
+      bit.style.left = Math.random() * 100 + 'vw';
+      bit.style.animationDelay = Math.random() * .7 + 's';
+      document.body.appendChild(bit);
+      setTimeout(() => bit.remove(), 3500);
+    }
+  }
+
+  function checkMilestone() {
+    if (!data.goals.length) return;
+    const percent = Math.floor(
+      data.goals.filter(g => g.done).length / data.goals.length * 100
+    );
+    [25, 50, 75, 100].forEach(mark => {
+      if (percent >= mark && !shown.includes(mark)) {
+        shown.push(mark);
+        save('celebrationMilestones', shown);
+        celebrate();
+        alert('🎉 ' + mark + '% goal progress! Look at you go!');
+      }
+    });
+  }
+
+  function updateCelebrations() {
+    const total = data.goals.length;
+    const done = data.goals.filter(g => g.done).length;
+    const percent = total ? Math.round(done / total * 100) : 0;
+    $('winProgressText').textContent = total
+      ? done + ' of ' + total + ' goals completed — ' + percent + '%!'
+      : 'Add a goal to start your progress journey.';
+
+    $('winProgressBar').style.width = percent + '%';
+
+    const badges = [];
+    if (done >= 1) badges.push('🎯 Goal getter');
+    if (data.habits.some(h => h.done)) badges.push('🌷 Habit hero');
+    if (data.reading.some(b => b.done)) badges.push('📚 Book lover');
+    if (data.savings.some(s => s.amount >= s.target)) badges.push('💰 Savings star');
+
+    $('winBadges').innerHTML = badges.length
+      ? badges.map(b => '<span class="win-badge">' + b + '</span>').join('')
+      : '<span class="muted">Your first badge is waiting for you! 💗</span>';
+
+    $('winList').innerHTML = wins.length
+      ? wins.map(w => '<div class="win-row">✨ ' + esc(w) + '</div>').join('')
+      : '<p class="muted">Your little wins will appear here.</p>';
+  }
+
+  $('saveWin').onclick = function () {
+    const value = $('winInput').value.trim();
+    if (!value) return;
+    wins.unshift(value);
+    save('wins', wins);
+    $('winInput').value = '';
+    updateCelebrations();
+    celebrate();
+  };
+
+  $('animationToggle').checked = animationsOn;
+  $('animationToggle').onchange = function () {
+    animationsOn = this.checked;
+    localStorage.setItem('planner_animations', String(animationsOn));
+  };
+
+  const originalRender = render;
+  render = function () {
+    originalRender();
+    updateCelebrations();
+  };
+
+  const originalToggle = toggle;
+  toggle = function (type, index) {
+    const wasDone = data[type][index].done;
+    originalToggle(type, index);
+    if (!wasDone && data[type][index].done) {
+      celebrate();
+      if (type === 'goals') checkMilestone();
+    }
+  };
+
+  const originalDeposit = deposit;
+  deposit = function (index) {
+    originalDeposit(index);
+    celebrate();
+  };
+
+  updateCelebrations();
+})();
+</script>
 
 </body>
 
