@@ -1,0 +1,385 @@
+
+
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<meta name="theme-color" content="#f8eafa">
+
+<title>My 2027 Planner</title>
+
+<style>
+
+:root{--pink:#f7d9e9;--lav:#e8ddfa;--purple:#9274b8;--ink:#51465e;--white:#fffafd;--muted:#95899e}
+
+*{box-sizing:border-box}
+
+body{margin:0;background:linear-gradient(145deg,#fff5fa,#f5f0ff);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink)}
+
+header{padding:28px 20px 20px;background:linear-gradient(120deg,#f8ddeb,#e8ddfa);border-radius:0 0 28px 28px}
+
+header small{color:#806b91;font-weight:600}
+
+h1{font-size:30px;margin:8px 0 4px}
+
+header p{margin:5px 0;color:#756780}
+
+main{max-width:760px;margin:auto;padding:16px}
+
+nav{display:flex;gap:8px;overflow:auto;padding:8px 0 15px}
+
+nav button{border:0;border-radius:20px;padding:10px 15px;background:#fff;color:var(--ink);white-space:nowrap;font-weight:600}
+
+nav button.active{background:#9274b8;color:white}
+
+.card{background:#fffdfd;border:1px solid #f1e6f2;border-radius:20px;padding:17px;margin:10px 0;box-shadow:0 5px 18px #7e638012}
+
+h2{font-size:19px;margin:0 0 12px}
+
+h3{font-size:15px;margin:0 0 8px}
+
+.muted{color:var(--muted);font-size:13px}
+
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+
+.stat{background:#fbf3fb;border-radius:16px;padding:14px}
+
+.stat strong{display:block;font-size:23px;color:#9274b8}
+
+input,textarea,select{width:100%;border:1px solid #eaddec;border-radius:12px;padding:12px;font:inherit;background:#fff;margin:5px 0;color:var(--ink)}
+
+textarea{min-height:75px;resize:vertical}
+
+button.primary{background:#9274b8;color:white;border:0;border-radius:13px;padding:11px 16px;font-weight:650;margin-top:7px}
+
+button.delete{border:0;background:#fff0f5;color:#a65e80;border-radius:10px;padding:6px 9px}
+
+.item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #f2eaf2}
+
+.item:last-child{border:0}
+
+.item label{display:flex;align-items:center;gap:9px;flex:1}
+
+.item input[type=checkbox]{width:auto;margin:0;accent-color:#9274b8}
+
+.emoji{font-size:25px}
+
+.moodrow{display:flex;justify-content:space-around;gap:5px;margin:12px 0}
+
+.mood{border:1px solid #f0e3f1;background:#fff;border-radius:15px;padding:10px;font-size:25px}
+
+.mood.selected{background:#f4e5fa;border:2px solid #9274b8}
+
+.progress{height:9px;background:#f0e8f3;border-radius:20px;overflow:hidden;margin:8px 0}
+
+.progress span{display:block;height:100%;background:linear-gradient(90deg,#efb9d7,#a98bd2);width:0}
+
+section[hidden]{display:none}
+
+footer{text-align:center;padding:25px;color:#9b8ca4;font-size:12px}
+
+@media(max-width:420px){.grid{grid-template-columns:1fr 1fr}header{padding-top:23px}}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<small>✿ YOUR YEAR, YOUR WAY ✿</small>
+
+<h1>My 2027 💗</h1>
+
+<p id="today">A little progress every day.</p>
+
+<p id="quote">You are becoming who you are meant to be.</p>
+
+</header>
+
+<main>
+
+<nav id="nav">
+
+<button class="active" data-tab="home">🏡 Home</button>
+
+<button data-tab="goals">🎯 Goals</button>
+
+<button data-tab="habits">🌷 Habits</button>
+
+<button data-tab="mood">💗 Mood</button>
+
+<button data-tab="reading">📚 Reading</button>
+
+<button data-tab="savings">💰 Savings</button>
+
+<button data-tab="memories">📸 Memories</button>
+
+</nav>
+
+<section id="home">
+
+<div class="card">
+
+<h2>Welcome to your little corner of the world ✨</h2>
+
+<p class="muted">Dream big. Celebrate the little things. Make this year yours.</p>
+
+<div class="grid">
+
+<div class="stat"><strong id="goalCount">0</strong><span>Goals completed</span></div>
+
+<div class="stat"><strong id="habitCount">0</strong><span>Habits checked today</span></div>
+
+<div class="stat"><strong id="bookCount">0</strong><span>Books finished</span></div>
+
+<div class="stat"><strong id="memoryCount">0</strong><span>Memories saved</span></div>
+
+</div>
+
+</div>
+
+<div class="card"><h2>🌸 Today's little reminder</h2><p id="dailyQuote">Small steps still move you forward.</p></div>
+
+<div class="card"><h2>🎉 Little Wins</h2><p id="wins">Every small step deserves to be celebrated.</p><p class="muted">Your progress is worth celebrating, always.</p></div>
+
+</section>
+
+<section id="goals" hidden>
+
+<div class="card"><h2>🎯 My Goals</h2><p class="muted">Give your dreams a place to grow.</p>
+
+<input id="goalInput" placeholder="What would you like to accomplish?">
+
+<button class="primary" onclick="addItem('goals','goalInput')">＋ Add goal</button>
+
+<div id="goalList"></div></div>
+
+</section>
+
+<section id="habits" hidden>
+
+<div class="card"><h2>🌷 My Habits</h2><p class="muted">Build routines gently, one day at a time.</p>
+
+<input id="habitInput" placeholder="Add a habit">
+
+<button class="primary" onclick="addItem('habits','habitInput')">＋ Add habit</button>
+
+<div id="habitList"></div><p class="muted" id="habitProgress"></p></div>
+
+</section>
+
+<section id="mood" hidden>
+
+<div class="card"><h2>💗 Daily Mood Check-in</h2><p>How are you feeling today?</p>
+
+<div class="moodrow" id="moods">
+
+<button class="mood" onclick="saveMood('😊')">😊</button>
+
+<button class="mood" onclick="saveMood('🥰')">🥰</button>
+
+<button class="mood" onclick="saveMood('😐')">😐</button>
+
+<button class="mood" onclick="saveMood('😔')">😔</button>
+
+<button class="mood" onclick="saveMood('😴')">😴</button>
+
+</div>
+
+<textarea id="moodNote" placeholder="Want to write a little about today?"></textarea>
+
+<button class="primary" onclick="saveMoodNote()">Save today's check-in</button>
+
+<div id="moodHistory"></div></div>
+
+</section>
+
+<section id="reading" hidden>
+
+<div class="card"><h2>📚 Reading Corner</h2>
+
+<input id="bookInput" placeholder="Book title">
+
+<button class="primary" onclick="addItem('reading','bookInput')">＋ Add book</button>
+
+<div id="readingList"></div></div>
+
+</section>
+
+<section id="savings" hidden>
+
+<div class="card"><h2>💰 Savings Goals</h2>
+
+<input id="savingName" placeholder="What are you saving for?">
+
+<input id="savingTarget" type="number" min="0" placeholder="Savings target ($)">
+
+<button class="primary" onclick="addSaving()">＋ Add savings goal</button>
+
+<div id="savingsList"></div></div>
+
+</section>
+
+<section id="memories" hidden>
+
+<div class="card"><h2>📸 2027 Memory Lane</h2>
+
+<p class="muted">Keep the moments you never want to forget.</p>
+
+<input id="memoryTitle" placeholder="Give this memory a title">
+
+<textarea id="memoryText" placeholder="What happened? How did it make you feel?"></textarea>
+
+<input id="memoryPhoto" type="file" accept="image/*">
+
+<button class="primary" onclick="addMemory()">Save memory ♡</button>
+
+<div id="memoryList"></div>
+
+</div>
+
+</section>
+
+<footer>Made with love for your 2027 ✿ Your entries stay in this browser on this device.</footer>
+
+</main>
+
+<script>
+
+const $=id=>document.getElementById(id);
+
+const load=(key,def=[])=>{try{return JSON.parse(localStorage.getItem('planner_'+key))||def}catch{return def}};
+
+const save=(key,val)=>localStorage.setItem('planner_'+key,JSON.stringify(val));
+
+let data={goals:load('goals'),habits:load('habits'),reading:load('reading'),moods:load('moods'),savings:load('savings'),memories:load('memories')};
+
+const today=()=>new Date().toLocaleDateString();
+
+$('today').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+
+const quotes=['Small steps still move you forward.','You deserve the same kindness you give others.','Progress, not perfection.','Your dreams are worth showing up for.','Look how far you have already come.'];
+
+$('dailyQuote').textContent=quotes[new Date().getDate()%quotes.length];
+
+$('quote').textContent='A fresh page. A beautiful possibility. ♡';
+
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{
+
+ document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('active'));
+
+ b.classList.add('active');
+
+ document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!==b.dataset.tab);
+
+ render();
+
+});
+
+function addItem(type,id){
+
+ const v=$(id).value.trim();if(!v)return;
+
+ data[type].push({name:v,done:false});save(type,data[type]);$(id).value='';render();
+
+}
+
+function toggle(type,i){data[type][i].done=!data[type][i].done;save(type,data[type]);render()}
+
+function remove(type,i){data[type].splice(i,1);save(type,data[type]);render()}
+
+function list(type,id){
+
+ $(id).innerHTML=data[type].map((x,i)=>`<div class="item"><label><input type="checkbox" ${x.done?'checked':''} onchange="toggle('${type}',${i})"><span>${esc(x.name)}</span></label><button class="delete" onclick="remove('${type}',${i})">Remove</button></div>`).join('')||'<p class="muted">Nothing here yet. Add your first one above! ♡</p>';
+
+}
+
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function saveMood(m){
+
+ data.moods=data.moods.filter(x=>x.date!==today());
+
+ data.moods.unshift({date:today(),mood:m,note:''});save('moods',data.moods);render();
+
+}
+
+function saveMoodNote(){
+
+ let entry=data.moods.find(x=>x.date===today());
+
+ if(!entry){entry={date:today(),mood:'💗',note:''};data.moods.unshift(entry)}
+
+ entry.note=$('moodNote').value;save('moods',data.moods);render();
+
+}
+
+function addSaving(){
+
+ const name=$('savingName').value.trim(),target=Number($('savingTarget').value);
+
+ if(!name||target<=0)return;
+
+ data.savings.push({name,target,amount:0});save('savings',data.savings);
+
+ $('savingName').value='';$('savingTarget').value='';render();
+
+}
+
+function addMemory(){
+
+ const title=$('memoryTitle').value.trim(),note=$('memoryText').value.trim();
+
+ if(!title&&!note)return;
+
+ const file=$('memoryPhoto').files[0];
+
+ const add=photo=>{data.memories.unshift({title,note,date:today(),photo});save('memories',data.memories);$('memoryTitle').value='';$('memoryText').value='';$('memoryPhoto').value='';render()};
+
+ if(file){const reader=new FileReader();reader.onload=()=>add(reader.result);reader.readAsDataURL(file)}else add('');
+
+}
+
+function render(){
+
+ list('goals','goalList');list('habits','habitList');list('reading','readingList');
+
+ $('goalCount').textContent=data.goals.filter(x=>x.done).length;
+
+ $('habitCount').textContent=data.habits.filter(x=>x.done).length;
+
+ $('bookCount').textContent=data.reading.filter(x=>x.done).length;
+
+ $('memoryCount').textContent=data.memories.length;
+
+ $('habitProgress').textContent=data.habits.length?`${data.habits.filter(x=>x.done).length} of ${data.habits.length} habits checked today.`:'Your habit journey starts here.';
+
+ $('moodHistory').innerHTML='<h3>Your recent check-ins</h3>'+data.moods.slice(0,7).map(x=>`<div class="item"><span>${x.mood} ${esc(x.date)}</span><span class="muted">${esc(x.note||'')}</span></div>`).join('');
+
+ const current=data.moods.find(x=>x.date===today());$('moodNote').value=current?.note||'';
+
+ $('savingsList').innerHTML=data.savings.map((x,i)=>`<div class="card"><h3>${esc(x.name)}</h3><p>$${x.amount.toFixed(2)} saved of $${x.target.toFixed(2)}</p><div class="progress"><span style="width:${Math.min(100,x.amount/x.target*100)}%"></span></div><button class="primary" onclick="deposit(${i})">＋ Add $10</button> <button class="delete" onclick="remove('savings',${i})">Remove</button></div>`).join('')||'<p class="muted">Your savings dreams start here.</p>';
+
+ $('memoryList').innerHTML=data.memories.map((x,i)=>`<div class="card"><h3>${esc(x.title||'A little memory')} · ${esc(x.date)}</h3><p>${esc(x.note||'')}</p>${x.photo?`<img src="${x.photo}" style="width:100%;border-radius:14px">`:''}<button class="delete" onclick="remove('memories',${i})">Remove memory</button></div>`).join('');
+
+ $('wins').textContent=data.goals.some(x=>x.done)||data.reading.some(x=>x.done)?'Look at you making things happen! 🎉':'Your next little win is waiting for you.';
+
+}
+
+function deposit(i){data.savings[i].amount+=10;save('savings',data.savings);render()}
+
+render();
+
+</script>
+
+</body>
+
+</html>
